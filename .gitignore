@@ -17,3 +17,4 @@ Source/Game/Maple.VC14.VC.db
 Source/Tools/LogicGenerator/Debug
 Source/Tools/LogicGenerator/LogicGenerator.VC.db
 Source/Tools/LogicGenerator/LogicGenerator/Debug
+ci/node_modules

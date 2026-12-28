@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Dependencies of the web smoke run (smoke-web.mjs)",
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}
