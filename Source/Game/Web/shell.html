@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모에모에 네모로직</title>
+<link rel="icon" href="data:,">
+<style>
+    html, body { height: 100%; margin: 0; background: #000; overflow: hidden; }
+    body { display: flex; align-items: center; justify-content: center; }
+    /* The largest 800x480 rectangle that fits the window. */
+    #canvas { display: block; flex: none; width: min(100vw, 100vh * 800 / 480); aspect-ratio: 800 / 480; outline: none; }
+    #canvas.starting { width: 800px; }
+    #overlay {
+        position: fixed; inset: 0; display: flex; flex-direction: column; gap: 16px;
+        align-items: center; justify-content: center; padding: 16px; text-align: center;
+        background: #000; color: #fff; font: 16px/1.6 sans-serif;
+    }
+    #overlay[hidden], #progress[hidden] { display: none; }
+    #progress { width: min(320px, 80vw); accent-color: #f7941d; }
+</style>
+</head>
+<body>
+<canvas id="canvas" class="starting" width="800" height="480" tabindex="-1"></canvas>
+<div id="overlay" role="status">
+    <div id="message">불러오는 중...</div>
+    <progress id="progress"></progress>
+</div>
+<script>
+    const canvas = document.getElementById('canvas');
+    const overlay = document.getElementById('overlay');
+    const message = document.getElementById('message');
+    const progress = document.getElementById('progress');
+    let started = false;
+    let failed = false;
+
+    // The first failure stays on screen; the ones that follow are its results.
+    function fail(text) {
+        if (failed)
+            return;
+        failed = true;
+        message.textContent = text;
+        progress.hidden = true;
+        overlay.hidden = false;
+    }
+
+    function failByError() {
+        fail(started
+            ? '오류가 발생해 게임이 멈췄습니다. 페이지를 새로고침해 주세요.'
+            : '게임을 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로고침해 주세요.');
+    }
+
+    var Module = {
+        canvas,
+        // Emscripten reports the asset download as "Downloading data... (received/total)".
+        setStatus(text) {
+            const match = /\((\d+)\/(\d+)\)/.exec(text);
+            if (!match || failed)
+                return;
+            const [received, total] = [Number(match[1]), Number(match[2])];
+            const megabytes = (bytes) => (bytes / 1e6).toFixed(1);
+            // A server that compresses the file reports the compressed size as the total.
+            if (received > total) {
+                progress.removeAttribute('value');
+                message.textContent = `불러오는 중... ${megabytes(received)} MB`;
+                return;
+            }
+            progress.max = total;
+            progress.value = received;
+            message.textContent = `불러오는 중... ${megabytes(received)} / ${megabytes(total)} MB`;
+        },
+        postRun() {
+            started = true;
+            // SDL creates its window at the canvas's CSS size without telling the game, which
+            // expects 800x480. So the canvas starts at that size and is resized afterwards.
+            canvas.classList.remove('starting');
+            dispatchEvent(new UIEvent('resize'));
+            if (!failed)
+                overlay.hidden = true;
+        },
+        onAbort: failByError,
+    };
+
+    canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+    canvas.addEventListener('webglcontextlost', () =>
+        fail('그래픽 장치와의 연결이 끊겼습니다. 페이지를 새로고침해 주세요.'));
+    addEventListener('error', (event) => {
+        if (!started || event.error instanceof WebAssembly.RuntimeError)
+            failByError();
+    });
+    addEventListener('unhandledrejection', () => {
+        if (!started)
+            failByError();
+    });
+</script>
+<!-- In a template, so nothing is downloaded when the browser cannot run the game. -->
+<template id="game">{{{ SCRIPT }}}</template>
+<script>
+    if (document.createElement('canvas').getContext('webgl')) {
+        const script = document.getElementById('game').content.querySelector('script').cloneNode(true);
+        script.onerror = failByError;
+        document.body.append(script);
+    } else {
+        fail('이 브라우저에서는 WebGL을 사용할 수 없어 게임을 실행할 수 없습니다. 브라우저의 하드웨어 가속 설정을 확인해 주세요.');
+    }
+</script>
+</body>
+</html>

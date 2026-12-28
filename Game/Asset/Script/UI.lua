@@ -390,13 +390,16 @@ function goToLobby()
         ui.on(ui(window, 'Gallery'),   'click', go(goToGallery));
         ui.on(ui(window, 'Setting'),   'click', go(goToSetting));
         ui.on(ui(window, 'Quit'),      'click', th.exit);
-        ui.on(window, 'keydown', function(v, key)
-           if(key == 'Escape' or key == 'SystemBack') then
-                ui(window, 'Quit'):Click();
-           end
-        end);
 
-        if (PLATFORM == 'IOS') then
+        -- An iOS app does not quit itself, and quitting in a browser leaves a dead page.
+        local canQuit = (PLATFORM ~= 'IOS' and PLATFORM ~= 'WEB');
+        if (canQuit) then
+            ui.on(window, 'keydown', function(v, key)
+               if(key == 'Escape' or key == 'SystemBack') then
+                    ui(window, 'Quit'):Click();
+               end
+            end);
+        else
             ui(window, 'Quit'):Hide();
         end
 
@@ -410,7 +413,7 @@ function goToLobby()
         end
 
         ui.effectorize(buttons);
-        ui.focus(ui(window, 'Quit'));
+        ui.focus(ui(window, canQuit and 'Quit' or 'GameStart'));
     end);
 end
 
