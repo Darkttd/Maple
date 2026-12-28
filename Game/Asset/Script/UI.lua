@@ -1,7 +1,7 @@
 
 function main()
     --_ALERT('main() called');
-    STR = STR_JA;
+    STR = STR_KO;
     th.title(STR.Title);
     --th.alarm(1, 999999,10, function() _ALERT(ui.focus():GetName()); end);
     goToLobby();

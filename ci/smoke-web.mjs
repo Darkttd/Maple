@@ -20,8 +20,6 @@ const [build, out] = process.argv.slice(2);
 const timeLimit = 5 * 60 * 1000; // A run takes about one minute.
 const saveFile = '/appdata/Maple/maple_savedata';
 const clearedMark = 'MOA001_Clear';
-// Known error: Deploy/ lacks Asset/Script/Localization-en (#20). smoke.sh skips it too.
-const knownError = /Couldn.t open lua file\. \(Asset\/Script\/Localization-en\)/;
 
 const contentTypes = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm' };
 const server = createServer(async (request, response) => {
@@ -141,7 +139,7 @@ try {
     page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
     page.on('console', (message) => {
         log.push(`[${message.type()}] ${message.text()}`);
-        if (message.text().includes('<ERROR>') && !knownError.test(message.text()))
+        if (message.text().includes('<ERROR>'))
             errors.push(message.text());
     });
     page.on('pageerror', (error) => {

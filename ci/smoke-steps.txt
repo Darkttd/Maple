@@ -12,6 +12,18 @@ click 666 375
 settle 2 settings
 key Escape
 settle 2 title
+
+# Closet: pick Moa, continue with O, go back with O. Escape would leave the
+# character screen even when O does nothing (#18), so do not use it here.
+click 666 255
+settle 2 characters
+click 204 240
+settle 2 character-selected
+click 728 424
+settle 2 closet
+click 728 424
+settle 2 title
+
 click 666 196
 settle 2 puzzle-select
 click 266 130

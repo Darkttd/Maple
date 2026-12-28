@@ -18,8 +18,6 @@ deploy=$(realpath "$(dirname "$0")/../Deploy")
 mkdir -p "$out/data"
 
 error_log='<ERROR>|AddressSanitizer|runtime error:'
-# Known error: Deploy/ lacks Asset/Script/Localization-en (Darkttd/bibim#8 phase 6).
-known_error='Couldn.t open lua file\. \(Asset/Script/Localization-en\)'
 
 Xvfb -displayfd 3 -screen 0 1024x768x24 -nolisten tcp 3>"$out/display" 2>"$out/xvfb.log" &
 xvfb_pid=$!
@@ -122,7 +120,7 @@ if ! grep -q -a 'MOA001_Clear' "$out/data/Maple/maple_savedata"; then
     echo "FAIL: the save data does not record the first puzzle as cleared" >&2
     exit 1
 fi
-errors=$(grep -E "$error_log" "$out/game.log" | grep -E -v "$known_error" || true)
+errors=$(grep -E "$error_log" "$out/game.log" || true)
 if [ -n "$errors" ]; then
     echo "FAIL: errors in the game log:" >&2
     echo "$errors" >&2
