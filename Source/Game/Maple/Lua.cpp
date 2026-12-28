@@ -112,6 +112,8 @@ namespace Maple
         
         #ifdef BIBIM_PLATFORM_IOS
         lua_tinker::set(L, "PLATFORM", "IOS");
+        #elif defined(BIBIM_PLATFORM_WEB)
+        lua_tinker::set(L, "PLATFORM", "WEB");
         #else
         // PC platform is not target. then, it decide to android.
         lua_tinker::set(L, "PLATFORM", "ANDROID");

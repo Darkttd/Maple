@@ -34,3 +34,17 @@ cmake --build build-mingw
 
 Run the game from `Deploy/`, which holds the built assets, for example `cd Deploy && ../build-linux/Maple`.
 On Windows, `Maple.exe` needs `d3dx9_43.dll` from the DirectX End-User Runtime.
+
+## Web (CMake and Emscripten)
+Clone with the submodules as above and install [emsdk](https://github.com/emscripten-core/emsdk) 7.0.5. The assets
+in `Deploy/Asset` are packed into `Maple.data`, and saved games are kept in the browser (IndexedDB).
+
+```
+source <emsdk>/emsdk_env.sh
+emcmake cmake -S . -B build-web -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-web
+python3 -m http.server -d build-web
+```
+
+Then open http://localhost:8000/Maple.html. Opening the file directly (`file://`) does not work, because browsers
+block its requests for `Maple.data` and `Maple.wasm`.
