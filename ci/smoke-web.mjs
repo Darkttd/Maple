@@ -17,6 +17,7 @@ if (process.argv.length !== 4) {
     process.exit(2);
 }
 const [build, out] = process.argv.slice(2);
+const timeLimit = 5 * 60 * 1000; // A run takes about one minute.
 const saveFile = '/appdata/Maple/maple_savedata';
 const clearedMark = 'MOA001_Clear';
 // Known error: Deploy/ lacks Asset/Script/Localization-en (#20). smoke.sh skips it too.
@@ -126,11 +127,17 @@ async function checkSaved(page, when) {
 await mkdir(out, { recursive: true });
 let browser;
 let page;
+let deadline;
 try {
     await new Promise((resolve) => server.listen(0, 'localhost', resolve));
 
     // SwiftShader renders WebGL without a GPU.
     browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    // A page stuck in a loop never answers Playwright; closing the browser ends the wait.
+    deadline = setTimeout(() => {
+        errors.push(`the run did not finish in ${timeLimit / 1000} seconds`);
+        browser.close();
+    }, timeLimit);
     page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
     page.on('console', (message) => {
         log.push(`[${message.type()}] ${message.text()}`);
@@ -163,6 +170,7 @@ try {
     errors.push(error.message);
     await page?.screenshot({ path: path.join(out, 'failure.png') }).catch(() => {});
 } finally {
+    clearTimeout(deadline);
     await browser?.close();
     server.close();
     await writeFile(path.join(out, 'console.log'), log.join('\n') + '\n');

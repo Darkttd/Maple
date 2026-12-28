@@ -65,6 +65,7 @@ jobs:
           npx playwright install --with-deps --only-shell chromium
 
       - name: Smoke run
+        timeout-minutes: 10
         run: node ci/smoke-web.mjs build-web smoke
 
       - name: Upload screenshots and logs
