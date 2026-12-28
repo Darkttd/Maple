@@ -1,0 +1,51 @@
+# The path the smoke runs play: smoke.sh on Linux and smoke-web.mjs in a browser.
+# Positions are in the 800x480 window, so a change to the UI layout or to the
+# first puzzle needs a change here too.
+#
+# settle <seconds> <name>  wait, then take a screenshot
+# click <x> <y> ...        click each position in turn
+# key <name>               press a key (a name both xdotool and Playwright know)
+# quit <x> <y>             click Quit; the web hides it, so there the game must keep running
+
+settle 5 title
+click 666 375
+settle 2 settings
+key Escape
+settle 2 title
+click 666 196
+settle 2 puzzle-select
+click 266 130
+settle 3 puzzle
+key Escape
+settle 1 paused
+key Escape
+settle 1 resumed
+
+# Solve the first puzzle: clicking a cell moves the cursor there, and the O
+# button (728,424) fills it.
+click 337 145 728 424
+click 633 145 728 424
+click 337 219 728 424
+click 411 219 728 424
+click 559 219 728 424
+click 633 219 728 424
+click 337 293 728 424
+click 485 293 728 424
+click 633 293 728 424
+click 337 367 728 424
+click 485 367 728 424
+click 633 367 728 424
+click 337 441 728 424
+click 633 441 728 424
+settle 5 cleared
+
+click 728 424
+settle 2 picture-unlocked
+click 728 424
+settle 2 picture
+# Any click closes the picture.
+click 400 240
+settle 2 puzzle-select
+click 728 424
+settle 2 title
+quit 666 434
